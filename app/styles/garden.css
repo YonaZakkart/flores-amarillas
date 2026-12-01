@@ -7,10 +7,14 @@
    -------------------------------------------------------------------------- */
 
 .flower-wrapper {
+  --viewport-scale: 1;
   position: absolute;
+  width: 180px;
+  height: 180px;
   transform-origin: bottom center;
   animation: bloom 900ms var(--ease-back) both;
   will-change: transform;
+  pointer-events: none;
 }
 
 @keyframes bloom {
@@ -24,138 +28,303 @@
   }
 
   100% {
-    transform: translate(-50%, -50%) scale(var(--flower-scale, 1)) rotate(0deg);
+    transform: translate(-50%, -50%)
+      scale(calc(var(--flower-scale, 1) * var(--viewport-scale, 1))) rotate(0deg);
     opacity: 1;
   }
 }
 
 .flower {
-  width: 160px;
-  height: 160px;
   position: relative;
-  transform-origin: bottom center;
-  animation: swayWind 4.6s ease-in-out infinite alternate;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 58%;
+  animation: swayWind var(--sway-duration, 4.4s) ease-in-out infinite alternate;
   animation-delay: var(--sway-delay, 0s);
 }
 
 @keyframes swayWind {
   0% {
-    transform: rotate(-2.6deg);
+    transform: rotate(-2.4deg);
   }
 
   100% {
-    transform: rotate(2.6deg);
+    transform: rotate(2.4deg);
   }
 }
 
-.stem {
-  width: 8px;
-  height: 140px;
-  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+/* Halo cálido detrás de la corola */
+.flower-halo {
   position: absolute;
-  top: 50%;
-  left: calc(50% - 4px);
-  z-index: 1;
-  border-radius: 4px;
-}
-
-.leaf {
-  width: 45px;
-  height: 22px;
-  background: #16a34a;
-  position: absolute;
-  z-index: 1;
-}
-
-.leaf-left {
-  top: 110%;
-  right: 50%;
-  border-radius: 20px 0 20px 0;
-  transform: rotate(-25deg);
-}
-
-.leaf-right {
-  top: 130%;
   left: 50%;
-  border-radius: 0 20px 0 20px;
-  transform: rotate(25deg);
+  top: 50%;
+  width: 190%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(248, 200, 64, 0.16) 0%,
+    rgba(248, 200, 64, 0.05) 42%,
+    transparent 68%
+  );
+  filter: blur(4px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Tallo */
+.flower-stem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: var(--stem-height, 140px);
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #55b365 0%, #2f8046 62%, #1d5c31 100%);
+  box-shadow: inset -1px 0 0 rgba(4, 26, 12, 0.35);
+  z-index: 1;
+}
+
+.flower-stem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 38px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(2, 6, 12, 0.42) 0%,
+    rgba(2, 6, 12, 0.16) 55%,
+    transparent 74%
+  );
+  filter: blur(2px);
+}
+
+.flower-leaf {
+  position: absolute;
+  width: 36px;
+  height: 17px;
+  background: linear-gradient(140deg, #4ea95c 0%, #2c7239 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.flower-leaf--left {
+  top: 56%;
+  right: 100%;
+  border-radius: 100% 0 100% 0;
+  transform: rotate(-32deg);
+  transform-origin: right center;
+}
+
+.flower-leaf--right {
+  top: 74%;
+  left: 100%;
+  border-radius: 0 100% 0 100%;
+  transform: rotate(32deg);
+  transform-origin: left center;
+}
+
+/* Briznas en la base del tallo */
+.flower-tuft {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--stem-height, 140px));
+  width: 0;
+  height: 0;
+  z-index: 0;
+}
+
+.flower-tuft i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  height: 22px;
+  border-radius: 100% 100% 0 0;
+  background: linear-gradient(180deg, #4ea95c, #1d5c31);
+  transform-origin: bottom center;
+  opacity: 0.75;
+}
+
+.flower-tuft i:nth-child(1) {
+  transform: rotate(-24deg) translateX(-2px);
+}
+
+.flower-tuft i:nth-child(2) {
+  height: 28px;
+  transform: translateX(-1px);
+}
+
+.flower-tuft i:nth-child(3) {
+  transform: rotate(22deg) translateX(2px);
+}
+
+/* Corola */
+.flower-head {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  animation: headIn 620ms var(--ease-back) both;
+}
+
+@keyframes headIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(var(--head-tilt, 0deg));
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(var(--head-tilt, 0deg));
+  }
 }
 
 .petal {
-  width: 32px;
-  height: 75px;
-  background: linear-gradient(180deg, #fef08a 0%, #facc15 60%, #eab308 100%);
-  border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%;
   position: absolute;
-  top: 50%;
-  left: 50%;
-  margin-left: -16px;
-  margin-top: -75px;
+  left: calc(var(--petal-w) / -2);
+  top: calc(var(--petal-h) * -1);
+  width: var(--petal-w);
+  height: var(--petal-h);
+  border-radius: var(--petal-radius);
+  background: linear-gradient(
+    180deg,
+    var(--petal-a) 0%,
+    var(--petal-b) 58%,
+    var(--petal-c) 100%
+  );
   transform-origin: center bottom;
-  z-index: 5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transform: rotate(calc(var(--i) * 360deg / var(--petals)));
+  box-shadow: 0 3px 8px rgba(4, 8, 16, 0.22);
+  animation: petalOpen 760ms var(--ease-back) both;
+  animation-delay: calc(var(--i) * 20ms + 140ms);
 }
 
-.p-1 {
-  transform: rotate(0deg);
-}
+@keyframes petalOpen {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 360deg / var(--petals))) scaleY(0.15)
+      scaleX(0.5);
+  }
 
-.p-2 {
-  transform: rotate(30deg);
-}
-
-.p-3 {
-  transform: rotate(60deg);
-}
-
-.p-4 {
-  transform: rotate(90deg);
-}
-
-.p-5 {
-  transform: rotate(120deg);
-}
-
-.p-6 {
-  transform: rotate(150deg);
-}
-
-.p-7 {
-  transform: rotate(180deg);
-}
-
-.p-8 {
-  transform: rotate(210deg);
-}
-
-.p-9 {
-  transform: rotate(240deg);
-}
-
-.p-10 {
-  transform: rotate(270deg);
-}
-
-.p-11 {
-  transform: rotate(300deg);
-}
-
-.p-12 {
-  transform: rotate(330deg);
+  to {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 360deg / var(--petals))) scaleY(1)
+      scaleX(1);
+  }
 }
 
 .flower-center {
-  width: 65px;
-  height: 65px;
-  background: radial-gradient(circle, #78350f 0%, #451a03 100%);
-  border: 3px solid #b45309;
-  border-radius: 50%;
   position: absolute;
   left: 50%;
   top: 50%;
+  width: var(--center-size, 48px);
+  height: var(--center-size, 48px);
   transform: translate(-50%, -50%);
-  z-index: 10;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 34%,
+    var(--center-a, #7c4415) 0%,
+    var(--center-b, #3f2008) 70%,
+    var(--center-c, #2a1405) 100%
+  );
+  border: 2px solid var(--center-ring, #a86a1a);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(248, 200, 64, 0.12);
+  z-index: 2;
+}
+
+.flower-center::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.35) 0.8px,
+    transparent 1.1px
+  );
+  background-size: 5px 5px;
+  opacity: 0.55;
+}
+
+/* --- Variantes por especie ------------------------------------------------ */
+
+.flower[data-species="sunflower"] {
+  --petal-w: 30px;
+  --petal-h: 76px;
+  --petal-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
+  --petal-a: #ffef9e;
+  --petal-b: #f8c840;
+  --petal-c: #dfa018;
+  --center-a: #7c4415;
+  --center-b: #3f2008;
+  --center-c: #2a1405;
+  --center-ring: #a86a1a;
+}
+
+.flower[data-species="cosmos"] {
+  --petal-w: 34px;
+  --petal-h: 60px;
+  --petal-radius: 55% 55% 48% 48% / 62% 62% 38% 38%;
+  --petal-a: #fff9d9;
+  --petal-b: #ffe58c;
+  --petal-c: #f2bc3c;
+  --center-a: #f0b52c;
+  --center-b: #c98a12;
+  --center-c: #9a6710;
+  --center-ring: #f7cd4b;
+}
+
+.flower[data-species="daisy"] {
+  --petal-w: 15px;
+  --petal-h: 54px;
+  --petal-radius: 50% 50% 42% 42% / 58% 58% 42% 42%;
+  --petal-a: #fffdf0;
+  --petal-b: #fff2b8;
+  --petal-c: #f5d071;
+  --center-a: #f6c945;
+  --center-b: #d99b10;
+  --center-c: #a86f0a;
+  --center-ring: #f7d778;
+}
+
+.flower[data-species="poppy"] {
+  --petal-w: 54px;
+  --petal-h: 56px;
+  --petal-radius: 58% 58% 46% 46% / 60% 60% 40% 40%;
+  --petal-a: #ffe792;
+  --petal-b: #f8bd38;
+  --petal-c: #d18f0f;
+  --center-a: #4a3218;
+  --center-b: #241708;
+  --center-c: #140c04;
+  --center-ring: #7a5514;
+}
+
+.flower[data-species="buttercup"] {
+  --petal-w: 40px;
+  --petal-h: 44px;
+  --petal-radius: 60% 60% 50% 50% / 66% 66% 34% 34%;
+  --petal-a: #fff8cf;
+  --petal-b: #ffe27a;
+  --petal-c: #f0b224;
+  --center-a: #e8b02a;
+  --center-b: #b9801a;
+  --center-c: #8a5a12;
+  --center-ring: #ffd96b;
+}
+
+/* La amapola y el botón de oro tienen pétalos anchos y pocos: se abren más */
+.flower[data-species="poppy"] .petal,
+.flower[data-species="buttercup"] .petal {
+  box-shadow: 0 4px 10px rgba(4, 8, 16, 0.24);
 }
 
 /* --------------------------------------------------------------------------
@@ -264,3 +433,9 @@
   }
 }
 
+
+@media (max-width: 640px) {
+  .flower-wrapper {
+    --viewport-scale: 0.6;
+  }
+}
