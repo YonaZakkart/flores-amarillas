@@ -2,23 +2,19 @@ import Icon from "./Icon";
 
 interface ToolbarProps {
   flowerCount: number;
-  theme: "night" | "day";
   onFill: (event: React.MouseEvent) => void;
   onOpenLetter: (event: React.MouseEvent) => void;
   onClear: (event: React.MouseEvent) => void;
-  onToggleTheme: () => void;
+  onOpenSettings: () => void;
 }
 
 export default function Toolbar({
   flowerCount,
-  theme,
   onFill,
   onOpenLetter,
   onClear,
-  onToggleTheme,
+  onOpenSettings,
 }: ToolbarProps) {
-  const nextThemeLabel = theme === "night" ? "Ver a plena luz" : "Ver de noche";
-
   return (
     <div className="toolbar" role="toolbar" aria-label="Herramientas del jardín">
       <button
@@ -58,14 +54,11 @@ export default function Toolbar({
       <button
         type="button"
         className="tool-btn tool-btn--icon"
-        onClick={onToggleTheme}
-        aria-label={nextThemeLabel}
-        title={nextThemeLabel}
+        onClick={onOpenSettings}
+        aria-label="Abrir los ajustes del jardín"
+        title="Ajustes del jardín"
       >
-        <Icon name={theme === "night" ? "sun" : "moon"} />
-        <span className="tool-btn__label">
-          {theme === "night" ? "Día" : "Noche"}
-        </span>
+        <Icon name="settings" />
       </button>
     </div>
   );
