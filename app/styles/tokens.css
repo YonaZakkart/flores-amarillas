@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Design tokens — Jardín de Flores Amarillas
+   Paleta cálida sobre un cielo nocturno profundo.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* --- Primitive palette ------------------------------------------------ */
+  --amber-50: #fffdf4;
+  --amber-100: #fff6cf;
+  --amber-200: #ffe89a;
+  --amber-300: #ffd96b;
+  --amber-400: #f8c840;
+  --amber-500: #e6ab24;
+  --amber-600: #b9801a;
+  --amber-700: #8a5a12;
+
+  --leaf-200: #cbe8bd;
+  --leaf-400: #7cbf7f;
+  --leaf-500: #4e9a5b;
+  --leaf-600: #3a7c48;
+  --leaf-800: #244a31;
+
+  --night-800: #16233c;
+  --night-900: #0b1425;
+  --night-950: #060a14;
+  --night-1000: #03050b;
+
+  --clay-900: #2a2113;
+
+  /* --- Semantic colors -------------------------------------------------- */
+  --bg: var(--night-950);
+  --sky-top: #050810;
+  --sky-mid: #0b1425;
+  --sky-bottom: #17253f;
+  --sky-glow: rgba(248, 200, 64, 0.3);
+
+  --text-primary: #f7f2e3;
+  --text-secondary: #b9c1d2;
+  --text-muted: #818da3;
+
+  --accent: var(--amber-300);
+  --accent-strong: var(--amber-400);
+  --accent-soft: rgba(248, 200, 64, 0.14);
+  --accent-contrast: #241708;
+
+  --surface: rgba(10, 17, 30, 0.72);
+  --surface-raised: rgba(18, 27, 46, 0.9);
+  --surface-hover: rgba(30, 42, 66, 0.9);
+  --border-subtle: rgba(248, 200, 64, 0.16);
+  --border-strong: rgba(248, 200, 64, 0.36);
+  --focus-ring: var(--amber-200);
+
+  --success: #8fd694;
+  --danger: #f19a8a;
+
+  /* --- Typography ------------------------------------------------------- */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+    Palatino, Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 0.9rem + 1vw, 1.5rem);
+  --text-2xl: clamp(1.6rem, 1.1rem + 1.8vw, 2.1rem);
+  --text-3xl: clamp(2.1rem, 1.3rem + 3.4vw, 3.3rem);
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.55;
+  --tracking-wide: 0.14em;
+
+  /* --- Spacing scale (4px base) ---------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* --- Radii ------------------------------------------------------------ */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 999px;
+
+  /* --- Elevation -------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgba(2, 4, 10, 0.35);
+  --shadow-md: 0 8px 24px rgba(2, 4, 10, 0.45);
+  --shadow-lg: 0 20px 50px rgba(2, 4, 10, 0.55);
+  --shadow-glow: 0 0 28px rgba(248, 200, 64, 0.35);
+  --shadow-glow-soft: 0 0 16px rgba(248, 200, 64, 0.22);
+
+  /* --- Motion ----------------------------------------------------------- */
+  --ease-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+
+  --z-backdrop: 0;
+  --z-garden: 10;
+  --z-header: 20;
+  --z-toolbar: 40;
+  --z-toast: 60;
+  --z-modal: 80;
+}
+
+/* Tema "hora dorada" — preparado para el conmutador de ambiente. */
+:root[data-theme="day"] {
+  color-scheme: light;
+
+  --bg: #f7e7c4;
+  --sky-top: #8ec5e6;
+  --sky-mid: #ffd9a1;
+  --sky-bottom: #ffe9bd;
+  --sky-glow: rgba(255, 178, 61, 0.45);
+
+  --text-primary: #2a2113;
+  --text-secondary: #5c513e;
+  --text-muted: #7f7460;
+
+  --accent: #b9801a;
+  --accent-strong: #9a6710;
+  --accent-soft: rgba(185, 128, 26, 0.14);
+  --accent-contrast: #fff8e5;
+
+  --surface: rgba(255, 251, 238, 0.78);
+  --surface-raised: rgba(255, 253, 246, 0.94);
+  --surface-hover: rgba(255, 244, 214, 0.96);
+  --border-subtle: rgba(122, 85, 20, 0.16);
+  --border-strong: rgba(122, 85, 20, 0.34);
+  --focus-ring: #8a5a12;
+
+  --shadow-sm: 0 1px 2px rgba(96, 66, 16, 0.16);
+  --shadow-md: 0 8px 24px rgba(96, 66, 16, 0.18);
+  --shadow-lg: 0 20px 50px rgba(96, 66, 16, 0.22);
+  --shadow-glow: 0 0 26px rgba(255, 178, 61, 0.45);
+  --shadow-glow-soft: 0 0 14px rgba(255, 178, 61, 0.3);
+}
