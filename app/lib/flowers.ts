@@ -108,9 +108,8 @@ export function createFlower(x: number, y: number, id = Date.now() + Math.random
   };
 }
 
-export function randomPosition(): { x: number; y: number } {
-  const marginX = 48;
-  const minY = 170;
+export function randomPosition(minY = 170): { x: number; y: number } {
+  const marginX = window.innerWidth < 640 ? 56 : 110;
   const maxY = window.innerHeight - 130;
 
   return {
@@ -127,12 +126,13 @@ export function randomPosition(): { x: number; y: number } {
 export function pickPosition(
   occupied: ReadonlyArray<{ x: number; y: number }>,
   minDistance = 96,
+  minY = 170,
 ): { x: number; y: number } {
-  let best = randomPosition();
+  let best = randomPosition(minY);
   let bestDistance = -1;
 
   for (let attempt = 0; attempt < 16; attempt++) {
-    const candidate = randomPosition();
+    const candidate = randomPosition(minY);
     const nearest = occupied.reduce((distance, flower) => {
       const dx = candidate.x - flower.x;
       const dy = candidate.y - flower.y;

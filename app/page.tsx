@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Backdrop from './components/Backdrop';
 import Butterfly from './components/Butterfly';
 import DedicationModal from './components/DedicationModal';
@@ -12,6 +12,12 @@ import SettingsSheet from './components/SettingsSheet';
 import Toolbar from './components/Toolbar';
 import { playBloom, playChime, playSparkle, playSweep } from './lib/audio';
 import { createFlower, pickPosition, type FlowerData } from './lib/flowers';
+import {
+  readPreference,
+  subscribeNever,
+  subscribePreferences,
+  writePreference,
+} from './lib/preferences';
 
 const MAX_FLOWERS = 120;
 const THEME_KEY = 'flores-theme';
@@ -27,17 +33,35 @@ export default function Home() {
   const [flowers, setFlowers] = useState<FlowerData[]>([]);
   const [isLetterOpen, setIsLetterOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [theme, setTheme] = useState<'night' | 'day'>('night');
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [recipient, setRecipient] = useState('');
   const [copied, setCopied] = useState(false);
-  const [canShare, setCanShare] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const theme = useSyncExternalStore(
+    subscribePreferences,
+    () => (readPreference(THEME_KEY, 'night') === 'day' ? 'day' : 'night'),
+    () => 'night' as const,
+  );
+
+  const soundEnabled = useSyncExternalStore(
+    subscribePreferences,
+    () => readPreference(SOUND_KEY, 'on') !== 'off',
+    () => true,
+  );
+
+  const canShare = useSyncExternalStore(
+    subscribeNever,
+    () => typeof navigator !== 'undefined' && Boolean(navigator.share),
+    () => false,
+  );
   const headerRef = useRef<HTMLElement>(null);
 
   const notify = (text: string) => {
     setToast({ id: Date.now(), text });
   };
+
+  const gardenTop = () =>
+    (headerRef.current?.getBoundingClientRect().bottom ?? 170) + 96;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -58,8 +82,10 @@ export default function Home() {
         const now = Date.now();
         const bouquet: FlowerData[] = [];
 
+        const top = (headerRef.current?.getBoundingClientRect().bottom ?? 170) + 96;
+
         for (let index = 0; index < 28; index++) {
-          const { x, y } = pickPosition(bouquet);
+          const { x, y } = pickPosition(bouquet, 96, top);
           bouquet.push(createFlower(x, y, now + index));
         }
 
@@ -79,26 +105,11 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(THEME_KEY);
-    if (stored === 'day' || stored === 'night') setTheme(stored);
-
-    const storedSound = window.localStorage.getItem(SOUND_KEY);
-    if (storedSound === 'off') setSoundEnabled(false);
-
-    setCanShare(typeof navigator !== 'undefined' && Boolean(navigator.share));
-  }, []);
-
-  useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_KEY, theme);
 
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', theme === 'day' ? '#ffe9bd' : '#060a14');
   }, [theme]);
-
-  useEffect(() => {
-    window.localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off');
-  }, [soundEnabled]);
 
   useEffect(() => {
     if (recipient.trim()) {
@@ -141,13 +152,15 @@ export default function Home() {
   }, []);
 
   const spawnRandomFlowers = (count: number) => {
+    const top = gardenTop();
+
     setFlowers((previous) => {
       const next = [...previous];
       const now = Date.now();
 
       for (let index = 0; index < count; index++) {
         if (next.length >= MAX_FLOWERS) break;
-        const { x, y } = pickPosition(next);
+        const { x, y } = pickPosition(next, 96, top);
         next.push(createFlower(x, y, now + index + Math.random()));
       }
 
@@ -170,9 +183,11 @@ export default function Home() {
       return;
     }
 
+    const top = gardenTop();
+
     setFlowers((previous) => {
       if (previous.length >= MAX_FLOWERS) return previous;
-      const { x, y } = pickPosition(previous);
+      const { x, y } = pickPosition(previous, 96, top);
       return [...previous, createFlower(x, y)].slice(-MAX_FLOWERS);
     });
 
@@ -187,7 +202,7 @@ export default function Home() {
 
     const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 170;
     if (
-      event.clientY < headerBottom + 14 ||
+      event.clientY < headerBottom + 96 ||
       event.clientY > window.innerHeight - 90
     ) {
       return;
@@ -227,13 +242,13 @@ export default function Home() {
   };
 
   const handleThemeChange = (nextTheme: 'night' | 'day') => {
-    setTheme(nextTheme);
+    writePreference(THEME_KEY, nextTheme);
     if (soundEnabled) playSparkle();
     notify(nextTheme === 'day' ? 'Hora dorada activada' : 'Noche estrellada activada');
   };
 
   const handleSoundChange = (enabled: boolean) => {
-    setSoundEnabled(enabled);
+    writePreference(SOUND_KEY, enabled ? 'on' : 'off');
 
     if (enabled) {
       playSparkle();
@@ -286,11 +301,17 @@ export default function Home() {
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(
-          'input, textarea, select, button, a, summary, [contenteditable="true"], [role="button"]',
+          'input, textarea, select, [contenteditable="true"]',
         )
       ) {
         return;
       }
+
+      // Deja que Espacio y Enter activen el control que tiene el foco.
+      const onControl = target?.closest(
+        'button, a, summary, [role="button"]',
+      );
+      if (onControl && (event.key === ' ' || event.key === 'Enter')) return;
 
       if (isLetterOpen || isSettingsOpen) return;
 
@@ -326,7 +347,26 @@ export default function Home() {
     <main className="garden-shell">
       <Backdrop />
 
-      <div className="garden-canvas" onClick={handleGardenClick}>
+      <div className="skip-links">
+        <button
+          type="button"
+          className="skip-link"
+          onClick={plantRandom}
+          aria-keyshortcuts="P"
+        >
+          Plantar una flor al azar
+        </button>
+        <a className="skip-link" href="#garden-tools">
+          Ir a las herramientas
+        </a>
+      </div>
+
+      <div
+        className="garden-canvas"
+        onClick={handleGardenClick}
+        role="region"
+        aria-label="Jardín interactivo de flores amarillas"
+      >
         <header className="site-header" ref={headerRef}>
           <span className="eyebrow">
             <Icon name="flower" size={14} />
@@ -360,6 +400,9 @@ export default function Home() {
         <span>
           <span className="counter-value">{flowers.length}</span>{' '}
           {flowers.length === 1 ? 'flor' : 'flores'}
+          {flowers.length >= MAX_FLOWERS && (
+            <span className="counter-full"> · jardín completo</span>
+          )}
         </span>
       </div>
 
@@ -410,6 +453,7 @@ export default function Home() {
         target="_blank"
         rel="noopener noreferrer"
         className="author-credit"
+        aria-label="Perfil de YonaZakkart en GitHub"
       >
         by YonaZakkart
       </a>
