@@ -1,119 +1,122 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Backdrop from './components/Backdrop';
 import Butterfly from './components/Butterfly';
+import DedicationModal from './components/DedicationModal';
 import FallingPetals from './components/FallingPetals';
 import Fireflies from './components/Fireflies';
 import Flower from './components/Flower';
 import Icon from './components/Icon';
+import SettingsSheet from './components/SettingsSheet';
 import Toolbar from './components/Toolbar';
+import { playBloom, playChime, playSparkle, playSweep } from './lib/audio';
 import { createFlower, pickPosition, type FlowerData } from './lib/flowers';
 
 const MAX_FLOWERS = 120;
+const THEME_KEY = 'flores-theme';
+const SOUND_KEY = 'flores-sound';
+const RECIPIENT_KEY = 'flores-recipient';
 
-// 1. Sonido individual para plantado simple (1 nota brillante)
-const playBloomSound = () => {
-  try {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const audioCtx = new AudioContextClass();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
-    const note = notes[Math.floor(Math.random() * notes.length)];
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(note, audioCtx.currentTime);
-
-    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.5);
-  } catch {
-    // Si la interacción previa no se ha registrado
-  }
-};
-
-// 2. Sonido mágico multitono en arpegio ascendente para Llenar y Dedicatoria
-const playMagicChimeSound = () => {
-  try {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const audioCtx = new AudioContextClass();
-
-    // Arpegio mágico (Mi mayor brillante: E5, G#5, B5, E6, G#6, B6)
-    const notes = [659.25, 830.61, 987.77, 1318.51, 1661.22, 1975.53];
-
-    notes.forEach((freq, index) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      // Desfase de tiempo entre notas (80ms entre cada una)
-      const startTime = audioCtx.currentTime + index * 0.08;
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0, startTime);
-      gain.gain.linearRampToValueAtTime(0.12, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + 0.4);
-    });
-  } catch {
-    // En caso de que el navegador restrinja audio
-  }
-};
+interface ToastMessage {
+  id: number;
+  text: string;
+}
 
 export default function Home() {
   const [flowers, setFlowers] = useState<FlowerData[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLetterOpen, setIsLetterOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<'night' | 'day'>('night');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [recipient, setRecipient] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+
+  const notify = (text: string) => {
+    setToast({ id: Date.now(), text });
+  };
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setFlowers([
-        {
-          id: 1,
-          x: window.innerWidth / 2,
-          y: window.innerHeight * 0.66,
-          scale: 1.05,
-          swayDelay: 0,
-          species: 'sunflower',
-          tilt: 0,
-        },
-      ]);
+      const params = new URLSearchParams(window.location.search);
+      const sharedName = params.get('para')?.trim().slice(0, 32);
+
+      const centerpiece: FlowerData = {
+        id: 1,
+        x: window.innerWidth / 2,
+        y: window.innerHeight * 0.66,
+        scale: 1.05,
+        swayDelay: 0,
+        species: 'sunflower',
+        tilt: 0,
+      };
+
+      if (sharedName) {
+        const now = Date.now();
+        const bouquet: FlowerData[] = [];
+
+        for (let index = 0; index < 28; index++) {
+          const { x, y } = pickPosition(bouquet);
+          bouquet.push(createFlower(x, y, now + index));
+        }
+
+        setRecipient(sharedName);
+        setFlowers([centerpiece, ...bouquet]);
+        setIsLetterOpen(true);
+        return;
+      }
+
+      setFlowers([centerpiece]);
+
+      const storedRecipient = window.localStorage.getItem(RECIPIENT_KEY);
+      if (storedRecipient) setRecipient(storedRecipient);
     });
 
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Recuerda el ambiente elegido por la persona
   useEffect(() => {
-    const stored = window.localStorage.getItem('flores-theme');
+    const stored = window.localStorage.getItem(THEME_KEY);
     if (stored === 'day' || stored === 'night') setTheme(stored);
+
+    const storedSound = window.localStorage.getItem(SOUND_KEY);
+    if (storedSound === 'off') setSoundEnabled(false);
+
+    setCanShare(typeof navigator !== 'undefined' && Boolean(navigator.share));
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('flores-theme', theme);
+    window.localStorage.setItem(THEME_KEY, theme);
 
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', theme === 'day' ? '#ffe9bd' : '#060a14');
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off');
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    if (recipient.trim()) {
+      window.localStorage.setItem(RECIPIENT_KEY, recipient.trim());
+    }
+  }, [recipient]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   // Paralaje suave del escenario al mover el puntero
   useEffect(() => {
@@ -137,59 +140,187 @@ export default function Home() {
     };
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((previous) => (previous === 'night' ? 'day' : 'night'));
-  };
-
-  const appendFlowers = (newFlowers: FlowerData[]) => {
-    setFlowers((prev) => [...prev, ...newFlowers].slice(-MAX_FLOWERS));
-  };
-
-  // Función genérica para plantar una cantidad determinada de flores
   const spawnRandomFlowers = (count: number) => {
-    const newFlowers: FlowerData[] = [];
-    const now = Date.now();
+    setFlowers((previous) => {
+      const next = [...previous];
+      const now = Date.now();
 
-    for (let i = 0; i < count; i++) {
-      const { x, y } = pickPosition([...flowers, ...newFlowers]);
-      newFlowers.push(createFlower(x, y, now + i + Math.random()));
-    }
+      for (let index = 0; index < count; index++) {
+        if (next.length >= MAX_FLOWERS) break;
+        const { x, y } = pickPosition(next);
+        next.push(createFlower(x, y, now + index + Math.random()));
+      }
 
-    appendFlowers(newFlowers);
+      return next.slice(-MAX_FLOWERS);
+    });
   };
 
-  const handleGardenClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (flowers.length >= MAX_FLOWERS) return;
+  const plantAt = (x: number, y: number) => {
+    if (soundEnabled) playBloom();
 
-    const headerBottom =
-      headerRef.current?.getBoundingClientRect().bottom ?? 170;
-    if (e.clientY < headerBottom + 14 || e.clientY > window.innerHeight - 90) {
+    setFlowers((previous) => {
+      if (previous.length >= MAX_FLOWERS) return previous;
+      return [...previous, createFlower(x, y)].slice(-MAX_FLOWERS);
+    });
+  };
+
+  const plantRandom = () => {
+    if (flowers.length >= MAX_FLOWERS) {
+      notify('El jardín ya está completo');
       return;
     }
 
-    playBloomSound();
+    setFlowers((previous) => {
+      if (previous.length >= MAX_FLOWERS) return previous;
+      const { x, y } = pickPosition(previous);
+      return [...previous, createFlower(x, y)].slice(-MAX_FLOWERS);
+    });
 
-    appendFlowers([createFlower(e.clientX, e.clientY)]);
+    if (soundEnabled) playBloom();
   };
 
-  const fillGarden = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    playMagicChimeSound();
+  const handleGardenClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (flowers.length >= MAX_FLOWERS) {
+      notify('El jardín ya está completo');
+      return;
+    }
+
+    const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 170;
+    if (
+      event.clientY < headerBottom + 14 ||
+      event.clientY > window.innerHeight - 90
+    ) {
+      return;
+    }
+
+    plantAt(event.clientX, event.clientY);
+  };
+
+  const fillGarden = (event?: React.MouseEvent) => {
+    event?.stopPropagation();
+
+    if (flowers.length >= MAX_FLOWERS) {
+      notify('El jardín ya está completo');
+      return;
+    }
+
+    if (soundEnabled) playChime();
     spawnRandomFlowers(10);
+    notify('Han brotado diez flores nuevas');
   };
 
-  // Al abrir dedicatoria: Sonido mágico + Llenar x3 (30 flores)
-  const openDedicatoria = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    playMagicChimeSound();
-    spawnRandomFlowers(30);
-    setIsModalOpen(true);
+  const openDedicatoria = (event?: React.MouseEvent) => {
+    event?.stopPropagation();
+
+    if (soundEnabled) playChime();
+    spawnRandomFlowers(24);
+    setIsLetterOpen(true);
   };
 
-  const clearGarden = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const clearGarden = (event?: React.MouseEvent) => {
+    event?.stopPropagation();
+
+    if (flowers.length === 0) return;
+    if (soundEnabled) playSweep();
     setFlowers([]);
+    notify('El jardín quedó en calma');
   };
+
+  const handleThemeChange = (nextTheme: 'night' | 'day') => {
+    setTheme(nextTheme);
+    if (soundEnabled) playSparkle();
+    notify(nextTheme === 'day' ? 'Hora dorada activada' : 'Noche estrellada activada');
+  };
+
+  const handleSoundChange = (enabled: boolean) => {
+    setSoundEnabled(enabled);
+
+    if (enabled) {
+      playSparkle();
+      notify('Sonido activado');
+    } else {
+      notify('Sonido silenciado');
+    }
+  };
+
+  const shareUrl = () => {
+    const url = new URL(window.location.href);
+    const name = recipient.trim();
+
+    if (name) url.searchParams.set('para', name);
+    else url.searchParams.delete('para');
+
+    return url.toString();
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      setCopied(true);
+      notify('Enlace copiado al portapapeles');
+    } catch {
+      notify('No se pudo copiar el enlace');
+    }
+  };
+
+  const shareLink = async () => {
+    if (!navigator.share) return;
+
+    try {
+      await navigator.share({
+        title: 'Flores Amarillas',
+        text: 'Un jardín de flores amarillas para ti',
+        url: shareUrl(),
+      });
+    } catch {
+      // La persona canceló el diálogo de compartir
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'input, textarea, select, button, a, summary, [contenteditable="true"], [role="button"]',
+        )
+      ) {
+        return;
+      }
+
+      if (isLetterOpen || isSettingsOpen) return;
+
+      switch (event.key.toLowerCase()) {
+        case 'p':
+        case ' ':
+          event.preventDefault();
+          plantRandom();
+          break;
+        case 'l':
+          fillGarden();
+          break;
+        case 'd':
+          openDedicatoria();
+          break;
+        case 'c':
+          clearGarden();
+          break;
+        case 't':
+          handleThemeChange(theme === 'night' ? 'day' : 'night');
+          break;
+        case 's':
+          handleSoundChange(!soundEnabled);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <main className="garden-shell">
@@ -227,66 +358,49 @@ export default function Home() {
       <div className="garden-counter" aria-live="polite" aria-atomic="true">
         <span className="counter-dot" aria-hidden="true" />
         <span>
-          <span className="counter-value">{flowers.length}</span>{" "}
-          {flowers.length === 1 ? "flor" : "flores"}
+          <span className="counter-value">{flowers.length}</span>{' '}
+          {flowers.length === 1 ? 'flor' : 'flores'}
         </span>
       </div>
 
       <Toolbar
         flowerCount={flowers.length}
-        theme={theme}
         onFill={fillGarden}
         onOpenLetter={openDedicatoria}
         onClear={clearGarden}
-        onToggleTheme={toggleTheme}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       <FallingPetals />
 
-      {/* Modal de Dedicatoria */}
-      {isModalOpen && (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsModalOpen(false);
-          }}
-        >
-          <div
-            className="modal-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dedicatoria-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Cerrar dedicatoria"
-              onClick={() => setIsModalOpen(false)}
-            >
-              <Icon name="close" size={18} />
-            </button>
+      <DedicationModal
+        open={isLetterOpen}
+        recipient={recipient}
+        copied={copied}
+        canShare={canShare}
+        onRecipientChange={setRecipient}
+        onCopyLink={copyLink}
+        onShare={shareLink}
+        onClose={() => setIsLetterOpen(false)}
+      />
 
-            <span className="modal-seal" aria-hidden="true">
-              <Icon name="flower" size={28} />
-            </span>
+      <SettingsSheet
+        open={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        theme={theme}
+        onThemeChange={handleThemeChange}
+        soundEnabled={soundEnabled}
+        onSoundChange={handleSoundChange}
+        onPlantRandom={plantRandom}
+        onOpenLetter={() => {
+          setIsSettingsOpen(false);
+          openDedicatoria();
+        }}
+      />
 
-            <h2 id="dedicatoria-title">Un regalo para ti</h2>
-            <p>
-              Que este jardín de flores amarillas ilumine tu día con la misma
-              calidez, alegría y luz con la que el sol abraza a los girasoles.
-            </p>
-
-            <button
-              type="button"
-              className="close-btn"
-              onClick={() => setIsModalOpen(false)}
-            >
-              <Icon name="heart" size={16} />
-              Cerrar carta
-            </button>
-          </div>
+      {toast && (
+        <div className="toast" role="status" aria-live="polite" key={toast.id}>
+          {toast.text}
         </div>
       )}
 
