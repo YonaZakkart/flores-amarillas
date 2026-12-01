@@ -80,6 +80,7 @@ const playMagicChimeSound = () => {
 export default function Home() {
   const [flowers, setFlowers] = useState<FlowerData[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [theme, setTheme] = useState<'night' | 'day'>('night');
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -99,6 +100,20 @@ export default function Home() {
 
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  // Recuerda el ambiente elegido por la persona
+  useEffect(() => {
+    const stored = window.localStorage.getItem('flores-theme');
+    if (stored === 'day' || stored === 'night') setTheme(stored);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('flores-theme', theme);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'day' ? '#ffe9bd' : '#060a14');
+  }, [theme]);
 
   // Paralaje suave del escenario al mover el puntero
   useEffect(() => {
@@ -121,6 +136,10 @@ export default function Home() {
       cancelAnimationFrame(frame);
     };
   }, []);
+
+  const toggleTheme = () => {
+    setTheme((previous) => (previous === 'night' ? 'day' : 'night'));
+  };
 
   const appendFlowers = (newFlowers: FlowerData[]) => {
     setFlowers((prev) => [...prev, ...newFlowers].slice(-MAX_FLOWERS));
@@ -215,9 +234,11 @@ export default function Home() {
 
       <Toolbar
         flowerCount={flowers.length}
+        theme={theme}
         onFill={fillGarden}
         onOpenLetter={openDedicatoria}
         onClear={clearGarden}
+        onToggleTheme={toggleTheme}
       />
 
       <FallingPetals />

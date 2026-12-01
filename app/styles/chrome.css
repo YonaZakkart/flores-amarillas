@@ -188,6 +188,13 @@
   white-space: nowrap;
 }
 
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  background: var(--border-subtle);
+}
+
 /* --------------------------------------------------------------------------
    Contador y crédito
    -------------------------------------------------------------------------- */
