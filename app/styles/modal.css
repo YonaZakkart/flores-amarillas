@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Dedicatoria
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Modal de dedicatoria
+   -------------------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: rgba(3, 6, 12, 0.68);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 300ms var(--ease-smooth);
+}
+
+.modal-card {
+  position: relative;
+  width: min(92vw, 460px);
+  padding: clamp(1.75rem, 5vw, 2.6rem);
+  border: 1px solid rgba(185, 128, 26, 0.35);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #fffdf4 0%, #fdf1d2 100%);
+  color: #5a441f;
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(248, 200, 64, 0.22);
+  text-align: center;
+  animation: cardEnter 380ms var(--ease-back);
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-seal {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto var(--space-4);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe89a, #f8c840 70%);
+  color: #6b4a10;
+  box-shadow: 0 0 0 6px rgba(248, 200, 64, 0.18),
+    var(--shadow-glow-soft);
+}
+
+.modal-card h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  color: #6b4a10;
+  text-wrap: balance;
+}
+
+.modal-card p {
+  margin: 0 0 var(--space-6);
+  color: #5a441f;
+  font-size: var(--text-base);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(122, 85, 20, 0.08);
+  color: #7a5514;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .modal-close:hover {
+    background: rgba(122, 85, 20, 0.16);
+    transform: rotate(90deg);
+  }
+}
+
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--radius-full);
+  background: #7a5514;
+  color: #fff8e5;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .close-btn:hover {
+    background: #96681a;
+    transform: translateY(-1px);
+  }
+}
+
