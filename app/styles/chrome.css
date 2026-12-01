@@ -349,3 +349,46 @@
   }
 }
 
+
+/* --------------------------------------------------------------------------
+   Avisos
+   -------------------------------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(clamp(1rem, 3vh, 2rem) + 82px);
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  max-width: min(90vw, 420px);
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface-raised) 96%, transparent);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  animation: toastIn 320ms var(--ease-back);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .toast {
+    bottom: calc(clamp(1rem, 3vh, 2rem) + 124px);
+    font-size: var(--text-xs);
+  }
+}
