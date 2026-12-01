@@ -3,17 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import Backdrop from './components/Backdrop';
 import Butterfly from './components/Butterfly';
+import FallingPetals from './components/FallingPetals';
+import Fireflies from './components/Fireflies';
 import Flower from './components/Flower';
 import Icon from './components/Icon';
 import Toolbar from './components/Toolbar';
 import { createFlower, pickPosition, type FlowerData } from './lib/flowers';
-
-interface Particle {
-  id: number;
-  x: number;
-  y: number;
-  duration: number;
-}
 
 const MAX_FLOWERS = 120;
 
@@ -84,20 +79,11 @@ const playMagicChimeSound = () => {
 
 export default function Home() {
   const [flowers, setFlowers] = useState<FlowerData[]>([]);
-  const [particles, setParticles] = useState<Particle[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const initialParticles: Particle[] = Array.from({ length: 22 }, (_, i) => ({
-        id: i,
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        duration: Math.random() * 4 + 4,
-      }));
-      setParticles(initialParticles);
-
       setFlowers([
         {
           id: 1,
@@ -112,6 +98,28 @@ export default function Home() {
     });
 
     return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // Paralaje suave del escenario al mover el puntero
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let frame = 0;
+    const onPointerMove = (event: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = (event.clientX / window.innerWidth - 0.5) * 2;
+        const y = (event.clientY / window.innerHeight - 0.5) * 2;
+        document.documentElement.style.setProperty('--parallax-x', x.toFixed(3));
+        document.documentElement.style.setProperty('--parallax-y', y.toFixed(3));
+      });
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const appendFlowers = (newFlowers: FlowerData[]) => {
@@ -183,22 +191,13 @@ export default function Home() {
           </p>
         </header>
 
-        {/* Partículas de polen y luciérnagas */}
-        {particles.map((p) => (
-          <div
-            key={p.id}
-            className="firefly"
-            style={{
-              left: `${p.x}px`,
-              top: `${p.y}px`,
-              '--duration': `${p.duration}s`,
-            } as React.CSSProperties}
-          />
-        ))}
+        {/* Polen y luciérnagas */}
+        <Fireflies />
 
         {/* Mariposas */}
-        <Butterfly x={150} y={200} flyDuration={14} />
-        <Butterfly x={620} y={350} flyDuration={18} />
+        <Butterfly left="12%" top="24%" duration={19} variant={1} palette="rose" scale={1.35} />
+        <Butterfly left="76%" top="34%" duration={24} variant={2} palette="violet" scale={1.15} />
+        <Butterfly left="30%" top="36%" duration={21} variant={3} palette="amber" scale={1.25} />
 
         {/* Flores */}
         {flowers.map((flower) => (
@@ -220,6 +219,8 @@ export default function Home() {
         onOpenLetter={openDedicatoria}
         onClear={clearGarden}
       />
+
+      <FallingPetals />
 
       {/* Modal de Dedicatoria */}
       {isModalOpen && (
