@@ -299,6 +299,15 @@
     font-size: var(--text-xs);
   }
 
+  .tool-btn--icon {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+
+  .tool-btn--icon .tool-btn__label {
+    display: none;
+  }
+
   .garden-counter {
     left: 50%;
     bottom: calc(clamp(1rem, 3vh, 2rem) + 62px);
