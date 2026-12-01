@@ -1,3 +1,5 @@
+export const MAX_FLOWERS = 120;
+
 export type SpeciesId =
   | "sunflower"
   | "cosmos"
@@ -111,10 +113,11 @@ export function createFlower(x: number, y: number, id = Date.now() + Math.random
 export function randomPosition(minY = 170): { x: number; y: number } {
   const marginX = window.innerWidth < 640 ? 56 : 110;
   const maxY = window.innerHeight - 130;
+  const top = Math.min(minY, maxY - 1);
 
   return {
     x: marginX + Math.random() * (window.innerWidth - marginX * 2),
-    y: minY + Math.random() * Math.max(maxY - minY, 1),
+    y: top + Math.random() * Math.max(maxY - top, 1),
   };
 }
 

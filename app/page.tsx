@@ -11,7 +11,12 @@ import Icon from './components/Icon';
 import SettingsSheet from './components/SettingsSheet';
 import Toolbar from './components/Toolbar';
 import { playBloom, playChime, playSparkle, playSweep } from './lib/audio';
-import { createFlower, pickPosition, type FlowerData } from './lib/flowers';
+import {
+  createFlower,
+  MAX_FLOWERS,
+  pickPosition,
+  type FlowerData,
+} from './lib/flowers';
 import {
   readPreference,
   subscribeNever,
@@ -19,7 +24,6 @@ import {
   writePreference,
 } from './lib/preferences';
 
-const MAX_FLOWERS = 120;
 const THEME_KEY = 'flores-theme';
 const SOUND_KEY = 'flores-sound';
 const RECIPIENT_KEY = 'flores-recipient';

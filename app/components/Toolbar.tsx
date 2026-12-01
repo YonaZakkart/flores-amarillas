@@ -1,3 +1,4 @@
+import { MAX_FLOWERS } from "../lib/flowers";
 import Icon from "./Icon";
 
 interface ToolbarProps {
@@ -27,7 +28,7 @@ export default function Toolbar({
         type="button"
         className="tool-btn"
         onClick={onFill}
-        disabled={flowerCount >= 120}
+        disabled={flowerCount >= MAX_FLOWERS}
         aria-label="Llenar el jardín de flores"
         aria-keyshortcuts="L"
       >
