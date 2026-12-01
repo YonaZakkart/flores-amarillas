@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Flower from './components/Flower';
+import Backdrop from './components/Backdrop';
 import Butterfly from './components/Butterfly';
+import Flower from './components/Flower';
+import Icon from './components/Icon';
+import Toolbar from './components/Toolbar';
 
 interface FlowerData {
   id: number;
@@ -18,6 +21,8 @@ interface Particle {
   y: number;
   duration: number;
 }
+
+const MAX_FLOWERS = 140;
 
 // 1. Sonido individual para plantado simple (1 nota brillante)
 const playBloomSound = () => {
@@ -91,7 +96,7 @@ export default function Home() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const initialParticles: Particle[] = Array.from({ length: 25 }, (_, i) => ({
+      const initialParticles: Particle[] = Array.from({ length: 22 }, (_, i) => ({
         id: i,
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
@@ -103,7 +108,7 @@ export default function Home() {
         {
           id: 1,
           x: window.innerWidth / 2,
-          y: window.innerHeight / 2 + 50,
+          y: window.innerHeight * 0.66,
           scale: 1.0,
           swayDelay: 0,
         },
@@ -112,6 +117,10 @@ export default function Home() {
 
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  const appendFlowers = (newFlowers: FlowerData[]) => {
+    setFlowers((prev) => [...prev, ...newFlowers].slice(-MAX_FLOWERS));
+  };
 
   // Función genérica para plantar una cantidad determinada de flores
   const spawnRandomFlowers = (count: number) => {
@@ -128,11 +137,12 @@ export default function Home() {
       });
     }
 
-    setFlowers((prev) => [...prev, ...newFlowers]);
+    appendFlowers(newFlowers);
   };
 
   const handleGardenClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.clientY < 90 || e.clientY > window.innerHeight - 80) return;
+    if (flowers.length >= MAX_FLOWERS) return;
+    if (e.clientY < 120 || e.clientY > window.innerHeight - 90) return;
 
     playBloomSound();
 
@@ -144,7 +154,7 @@ export default function Home() {
       swayDelay: Number((Math.random() * 3).toFixed(2)),
     };
 
-    setFlowers((prev) => [...prev, newFlower]);
+    appendFlowers([newFlower]);
   };
 
   const fillGarden = (e: React.MouseEvent) => {
@@ -167,56 +177,67 @@ export default function Home() {
   };
 
   return (
-    <main className="garden-container" onClick={handleGardenClick}>
-      <h1 className="header-title">🌻 Jardín Mágico de Flores 🌻</h1>
-      <p className="header-subtitle">
-        Haz clic en cualquier lugar para hacer brotar flores 💛
-      </p>
+    <main className="garden-shell">
+      <Backdrop />
 
-      {/* Partículas de polen y luciérnagas */}
-      {particles.map((p) => (
-        <div
-          key={p.id}
-          className="firefly"
-          style={{
-            left: `${p.x}px`,
-            top: `${p.y}px`,
-            '--duration': `${p.duration}s`,
-          } as React.CSSProperties}
-        />
-      ))}
+      <div className="garden-canvas" onClick={handleGardenClick}>
+        <header className="site-header">
+          <span className="eyebrow">
+            <Icon name="flower" size={14} />
+            Un jardín hecho de luz
+          </span>
+          <h1 className="site-title">
+            Flores <em>Amarillas</em>
+          </h1>
+          <p className="site-subtitle">
+            Toca el jardín y deja que brote una flor. Cada una guarda un deseo
+            para alguien especial.
+          </p>
+        </header>
 
-      {/* Mariposas */}
-      <Butterfly x={150} y={200} flyDuration={14} />
-      <Butterfly
-        x={typeof window !== 'undefined' ? window.innerWidth - 250 : 600}
-        y={350}
-        flyDuration={18}
-      />
+        {/* Partículas de polen y luciérnagas */}
+        {particles.map((p) => (
+          <div
+            key={p.id}
+            className="firefly"
+            style={{
+              left: `${p.x}px`,
+              top: `${p.y}px`,
+              '--duration': `${p.duration}s`,
+            } as React.CSSProperties}
+          />
+        ))}
 
-      {/* Flores */}
-      {flowers.map((flower) => (
-        <Flower
-          key={flower.id}
-          x={flower.x}
-          y={flower.y}
-          scale={flower.scale}
-          swayDelay={flower.swayDelay}
-        />
-      ))}
+        {/* Mariposas */}
+        <Butterfly x={150} y={200} flyDuration={14} />
+        <Butterfly x={620} y={350} flyDuration={18} />
 
-      {/* Barra de Herramientas */}
-      <div className="toolbar">
-        <button className="tool-btn" onClick={fillGarden}>
-          ✨ Llenar
-        </button>
-        <button className="tool-btn" onClick={openDedicatoria}>
-          💌 Dedicatoria
-        </button>
-        <button className="tool-btn" onClick={clearGarden}>
-          🧹 Limpiar
-        </button>
+        {/* Flores */}
+        {flowers.map((flower) => (
+          <Flower
+            key={flower.id}
+            x={flower.x}
+            y={flower.y}
+            scale={flower.scale}
+            swayDelay={flower.swayDelay}
+          />
+        ))}
       </div>
+
+      <div className="garden-counter" aria-live="polite" aria-atomic="true">
+        <span className="counter-dot" aria-hidden="true" />
+        <span>
+          <span className="counter-value">{flowers.length}</span>{" "}
+          {flowers.length === 1 ? "flor" : "flores"}
+        </span>
+      </div>
+
+      <Toolbar
+        flowerCount={flowers.length}
+        onFill={fillGarden}
+        onOpenLetter={openDedicatoria}
+        onClear={clearGarden}
+      />
 
       {/* Modal de Dedicatoria */}
       {isModalOpen && (
@@ -227,17 +248,39 @@ export default function Home() {
             setIsModalOpen(false);
           }}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h2>🌻 Un regalo para ti 🌻</h2>
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dedicatoria-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Cerrar dedicatoria"
+              onClick={() => setIsModalOpen(false)}
+            >
+              <Icon name="close" size={18} />
+            </button>
+
+            <span className="modal-seal" aria-hidden="true">
+              <Icon name="flower" size={28} />
+            </span>
+
+            <h2 id="dedicatoria-title">Un regalo para ti</h2>
             <p>
               Que este jardín de flores amarillas ilumine tu día con la misma
-              calidez, alegría y luz con la que el sol abraza a los girasoles. 💛✨
+              calidez, alegría y luz con la que el sol abraza a los girasoles.
             </p>
+
             <button
+              type="button"
               className="close-btn"
               onClick={() => setIsModalOpen(false)}
             >
-              Cerrar Carta
+              <Icon name="heart" size={16} />
+              Cerrar carta
             </button>
           </div>
         </div>
@@ -249,7 +292,6 @@ export default function Home() {
         target="_blank"
         rel="noopener noreferrer"
         className="author-credit"
-        onClick={(e) => e.stopPropagation()}
       >
         by YonaZakkart
       </a>
