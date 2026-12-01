@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { mulberry32 } from "../lib/random";
 
 interface Firefly {
   id: number;
@@ -14,27 +12,21 @@ interface Firefly {
   warm: boolean;
 }
 
-function createFireflies(count: number): Firefly[] {
-  return Array.from({ length: count }, (_, id) => ({
-    id,
-    left: Math.random() * 96 + 2,
-    top: Math.random() * 76 + 8,
-    size: Number((Math.random() * 4 + 2.5).toFixed(1)),
-    duration: Number((Math.random() * 7 + 6).toFixed(1)),
-    delay: Number((Math.random() * -10).toFixed(1)),
-    dx: Number((Math.random() * 90 - 45).toFixed(1)),
-    dy: Number((Math.random() * -70 - 20).toFixed(1)),
-    warm: Math.random() > 0.25,
-  }));
-}
+const random = mulberry32(7103);
 
-export default function Fireflies({ count = 26 }: { count?: number }) {
-  const [fireflies, setFireflies] = useState<Firefly[]>([]);
+const fireflies: Firefly[] = Array.from({ length: 26 }, (_, id) => ({
+  id,
+  left: random() * 96 + 2,
+  top: random() * 76 + 8,
+  size: Number((random() * 4 + 2.5).toFixed(1)),
+  duration: Number((random() * 7 + 6).toFixed(1)),
+  delay: Number((random() * -10).toFixed(1)),
+  dx: Number((random() * 90 - 45).toFixed(1)),
+  dy: Number((random() * -70 - 20).toFixed(1)),
+  warm: random() > 0.25,
+}));
 
-  useEffect(() => {
-    setFireflies(createFireflies(count));
-  }, [count]);
-
+export default function Fireflies() {
   return (
     <div className="fireflies" aria-hidden="true">
       {fireflies.map((firefly) => (

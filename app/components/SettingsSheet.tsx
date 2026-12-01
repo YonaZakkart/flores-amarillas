@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Icon from "./Icon";
 
 interface SettingsSheetProps {
@@ -12,6 +12,18 @@ interface SettingsSheetProps {
   onSoundChange: (enabled: boolean) => void;
   onPlantRandom: () => void;
   onOpenLetter: () => void;
+}
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(callback: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function getReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
 }
 
 const shortcuts = [
@@ -35,6 +47,11 @@ export default function SettingsSheet({
   onOpenLetter,
 }: SettingsSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    () => false,
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -126,9 +143,31 @@ export default function SettingsSheet({
         </section>
 
         <section className="sheet-section">
+          <h3>Movimiento</h3>
+          <div className="sheet-row">
+            <div className="sheet-row-text">
+              <p className="sheet-row-title">Animaciones</p>
+              <p className="sheet-row-hint">
+                {reducedMotion
+                  ? "Tu sistema pide movimiento reducido: el jardín se queda quieto."
+                  : "Brisa, mariposas y pétalos siguen el ritmo de tu sistema."}
+              </p>
+            </div>
+            <span className="sheet-badge">
+              {reducedMotion ? "Reducido" : "Normal"}
+            </span>
+          </div>
+        </section>
+
+        <section className="sheet-section">
           <h3>Acciones</h3>
           <div className="sheet-actions">
-            <button type="button" className="ghost-btn" onClick={onPlantRandom}>
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={onPlantRandom}
+              aria-keyshortcuts="P"
+            >
               <Icon name="sparkles" size={16} />
               Plantar flor
             </button>

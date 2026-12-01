@@ -1,3 +1,5 @@
+export const MAX_FLOWERS = 120;
+
 export type SpeciesId =
   | "sunflower"
   | "cosmos"
@@ -108,14 +110,14 @@ export function createFlower(x: number, y: number, id = Date.now() + Math.random
   };
 }
 
-export function randomPosition(): { x: number; y: number } {
-  const marginX = 48;
-  const minY = 170;
+export function randomPosition(minY = 170): { x: number; y: number } {
+  const marginX = window.innerWidth < 640 ? 56 : 110;
   const maxY = window.innerHeight - 130;
+  const top = Math.min(minY, maxY - 1);
 
   return {
     x: marginX + Math.random() * (window.innerWidth - marginX * 2),
-    y: minY + Math.random() * Math.max(maxY - minY, 1),
+    y: top + Math.random() * Math.max(maxY - top, 1),
   };
 }
 
@@ -127,12 +129,13 @@ export function randomPosition(): { x: number; y: number } {
 export function pickPosition(
   occupied: ReadonlyArray<{ x: number; y: number }>,
   minDistance = 96,
+  minY = 170,
 ): { x: number; y: number } {
-  let best = randomPosition();
+  let best = randomPosition(minY);
   let bestDistance = -1;
 
   for (let attempt = 0; attempt < 16; attempt++) {
-    const candidate = randomPosition();
+    const candidate = randomPosition(minY);
     const nearest = occupied.reduce((distance, flower) => {
       const dx = candidate.x - flower.x;
       const dy = candidate.y - flower.y;

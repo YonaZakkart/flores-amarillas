@@ -70,7 +70,7 @@
 }
 
 :root[data-theme="day"] .author-credit {
-  color: rgba(90, 68, 31, 0.6);
+  color: rgba(90, 68, 31, 0.72);
 }
 
 :root[data-theme="day"] .author-credit:hover {

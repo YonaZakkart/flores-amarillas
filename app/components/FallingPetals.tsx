@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { mulberry32 } from "../lib/random";
 
 interface Petal {
   id: number;
@@ -12,25 +10,19 @@ interface Petal {
   cream: boolean;
 }
 
-function createPetals(count: number): Petal[] {
-  return Array.from({ length: count }, (_, id) => ({
-    id,
-    left: Math.random() * 98 + 1,
-    size: Number((Math.random() * 7 + 6).toFixed(1)),
-    duration: Number((Math.random() * 14 + 16).toFixed(1)),
-    delay: Number((Math.random() * -30).toFixed(1)),
-    drift: Number((Math.random() * 140 - 70).toFixed(1)),
-    cream: Math.random() > 0.55,
-  }));
-}
+const random = mulberry32(48271);
 
-export default function FallingPetals({ count = 14 }: { count?: number }) {
-  const [petals, setPetals] = useState<Petal[]>([]);
+const petals: Petal[] = Array.from({ length: 14 }, (_, id) => ({
+  id,
+  left: random() * 98 + 1,
+  size: Number((random() * 7 + 6).toFixed(1)),
+  duration: Number((random() * 14 + 16).toFixed(1)),
+  delay: Number((random() * -30).toFixed(1)),
+  drift: Number((random() * 140 - 70).toFixed(1)),
+  cream: random() > 0.55,
+}));
 
-  useEffect(() => {
-    setPetals(createPetals(count));
-  }, [count]);
-
+export default function FallingPetals() {
   return (
     <div className="petal-rain" aria-hidden="true">
       {petals.map((petal) => (

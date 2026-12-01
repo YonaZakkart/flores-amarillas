@@ -6,18 +6,6 @@
    Modal de dedicatoria
    -------------------------------------------------------------------------- */
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  background: rgba(3, 6, 12, 0.68);
-  backdrop-filter: blur(10px);
-  animation: fadeIn 300ms var(--ease-smooth);
-}
-
 .modal-card {
   position: relative;
   width: min(92vw, 460px);
@@ -483,4 +471,16 @@ kbd {
   .sheet-card {
     padding: var(--space-5);
   }
+}
+
+.sheet-badge {
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
