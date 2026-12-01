@@ -328,34 +328,53 @@
 }
 
 /* --------------------------------------------------------------------------
-   Luciérnagas
+   Luciérnagas y polen
    -------------------------------------------------------------------------- */
+
+.fireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
 
 .firefly {
   position: absolute;
-  width: 6px;
-  height: 6px;
-  background: #fef08a;
+  display: block;
   border-radius: 50%;
-  box-shadow: 0 0 10px #facc15, 0 0 22px rgba(250, 204, 21, 0.6);
+  background: #fff3c4;
+  box-shadow: 0 0 7px #ffe27a, 0 0 18px rgba(255, 214, 92, 0.65),
+    0 0 34px rgba(255, 214, 92, 0.28);
   pointer-events: none;
-  animation: fireflyFloat var(--duration, 6s) ease-in-out infinite alternate;
+  animation: fireflyDrift var(--duration, 8s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
 }
 
-@keyframes fireflyFloat {
+.firefly--warm {
+  background: #ffe9a3;
+  box-shadow: 0 0 8px #ffd96b, 0 0 20px rgba(255, 200, 64, 0.7),
+    0 0 36px rgba(255, 200, 64, 0.3);
+}
+
+@keyframes fireflyDrift {
   0% {
-    opacity: 0.15;
-    transform: translateY(0) scale(0.8);
+    opacity: 0.08;
+    transform: translate3d(0, 0, 0) scale(0.7);
   }
 
-  50% {
-    opacity: 1;
-    transform: translateY(-42px) translateX(20px) scale(1.2);
+  35% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.45;
   }
 
   100% {
-    opacity: 0.3;
-    transform: translateY(-84px) translateX(-20px) scale(0.8);
+    opacity: 0.15;
+    transform: translate3d(var(--dx, 20px), var(--dy, -40px), 0) scale(1.15);
   }
 }
 
@@ -365,77 +384,266 @@
 
 .butterfly {
   position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 16;
   pointer-events: none;
-  z-index: 15;
-  animation: butterflyFly var(--fly-duration, 15s) linear infinite;
+  perspective: 220px;
+  animation: butterflyPath var(--fly-duration, 16s) ease-in-out infinite;
+  will-change: transform;
 }
 
-.wing {
-  width: 14px;
-  height: 20px;
-  background: linear-gradient(135deg, #a855f7, #ec4899);
-  border-radius: 50% 50% 20% 50%;
-  position: absolute;
-  box-shadow: 0 0 8px rgba(236, 72, 153, 0.6);
+.butterfly[data-variant="2"] {
+  animation-name: butterflyPathB;
 }
 
-.wing-left {
-  left: -13px;
-  transform-origin: right center;
-  animation: flapLeft 0.25s ease-in-out infinite alternate;
+.butterfly[data-variant="3"] {
+  animation-name: butterflyPathC;
 }
 
-.wing-right {
-  right: -13px;
-  transform-origin: left center;
-  animation: flapRight 0.25s ease-in-out infinite alternate;
+.butterfly-inner {
+  display: block;
+  transform: scale(var(--bf-scale, 1));
+  animation: butterflyBob 3.6s ease-in-out infinite alternate;
+}
+
+.bf-svg {
+  display: block;
+  width: 58px;
+  height: 46px;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px var(--wing-glow, rgba(224, 90, 138, 0.35)));
+}
+
+.bf-side {
+  transform-box: view-box;
+  transform-origin: 50px 40px;
+  animation: flapLeft 0.46s ease-in-out infinite alternate;
+}
+
+.bf-side--right {
+  animation-name: flapRight;
+}
+
+.bf-fore {
+  fill: var(--wing-a, #f6b0c8);
+  stroke: var(--wing-edge, #8f2a51);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.bf-hind {
+  fill: var(--wing-b, #e05a8a);
+  stroke: var(--wing-edge, #8f2a51);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.bf-spot {
+  fill: rgba(255, 252, 232, 0.7);
+}
+
+.bf-spot--small {
+  fill: rgba(255, 252, 232, 0.45);
+}
+
+.bf-body-svg {
+  fill: #2b1c0c;
+}
+
+.bf-antennae {
+  fill: none;
+  stroke: #2b1c0c;
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }
 
 @keyframes flapLeft {
   0% {
-    transform: rotateY(0deg);
+    transform: rotateY(2deg);
   }
 
   100% {
-    transform: rotateY(70deg);
+    transform: rotateY(62deg);
   }
 }
 
 @keyframes flapRight {
   0% {
-    transform: rotateY(0deg);
+    transform: rotateY(-2deg);
   }
 
   100% {
-    transform: rotateY(-70deg);
+    transform: rotateY(-62deg);
   }
 }
 
-@keyframes butterflyFly {
+/* Paletas */
+.butterfly[data-palette="rose"] {
+  --wing-a: #f8b8cf;
+  --wing-b: #d9528a;
+  --wing-edge: #8f2a51;
+  --wing-glow: rgba(217, 82, 138, 0.4);
+}
+
+.butterfly[data-palette="violet"] {
+  --wing-a: #ddc2f5;
+  --wing-b: #9257d6;
+  --wing-edge: #4f2b7a;
+  --wing-glow: rgba(146, 87, 214, 0.4);
+}
+
+.butterfly[data-palette="amber"] {
+  --wing-a: #ffe9a8;
+  --wing-b: #e8a521;
+  --wing-edge: #8a5a12;
+  --wing-glow: rgba(232, 165, 33, 0.45);
+}
+
+@keyframes butterflyBob {
   0% {
-    transform: translate(0, 0) rotate(0deg);
+    translate: 0 -5px;
+  }
+
+  100% {
+    translate: 0 6px;
+  }
+}
+
+@keyframes butterflyPath {
+  0% {
+    transform: translate(0, 0) rotate(-6deg);
   }
 
   25% {
-    transform: translate(120px, -80px) rotate(15deg);
+    transform: translate(90px, -70px) rotate(12deg);
   }
 
   50% {
-    transform: translate(250px, 40px) rotate(-10deg);
+    transform: translate(180px, 30px) rotate(-8deg);
   }
 
   75% {
-    transform: translate(100px, 120px) rotate(20deg);
+    transform: translate(70px, 90px) rotate(14deg);
   }
 
   100% {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translate(0, 0) rotate(-6deg);
   }
 }
 
+@keyframes butterflyPathB {
+  0% {
+    transform: translate(0, 0) rotate(4deg);
+  }
+
+  30% {
+    transform: translate(-110px, 60px) rotate(-10deg);
+  }
+
+  60% {
+    transform: translate(-40px, 130px) rotate(8deg);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(4deg);
+  }
+}
+
+@keyframes butterflyPathC {
+  0% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+
+  35% {
+    transform: translate(70px, 110px) rotate(10deg);
+  }
+
+  70% {
+    transform: translate(-90px, 60px) rotate(-12deg);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Lluvia de pétalos
+   -------------------------------------------------------------------------- */
+
+.petal-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.falling-petal {
+  position: absolute;
+  top: -8vh;
+  display: block;
+  border-radius: 62% 38% 55% 45% / 58% 62% 38% 42%;
+  background: linear-gradient(140deg, #ffe89a 0%, #f8c840 70%, #e0a318 100%);
+  box-shadow: 0 0 6px rgba(248, 200, 64, 0.25);
+  opacity: 0;
+  animation: petalFall var(--duration, 22s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+.falling-petal--cream {
+  background: linear-gradient(140deg, #fffdf0 0%, #fff0b4 70%, #f3d27c 100%);
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -6vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.75;
+  }
+
+  50% {
+    transform: translate3d(var(--drift, 40px), 52vh, 0) rotate(200deg);
+    opacity: 0.7;
+  }
+
+  92% {
+    opacity: 0.35;
+  }
+
+  100% {
+    transform: translate3d(calc(var(--drift, 40px) * -0.6), 112vh, 0)
+      rotate(380deg);
+    opacity: 0;
+  }
+}
 
 @media (max-width: 640px) {
   .flower-wrapper {
     --viewport-scale: 0.6;
+  }
+
+  .bf-svg {
+    width: 46px;
+    height: 37px;
+  }
+
+  .petal-rain {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly,
+  .butterfly-inner,
+  .bf-side,
+  .firefly,
+  .falling-petal {
+    animation: none;
   }
 }
