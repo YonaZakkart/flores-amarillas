@@ -188,6 +188,13 @@
   white-space: nowrap;
 }
 
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  background: var(--border-subtle);
+}
+
 /* --------------------------------------------------------------------------
    Contador y crédito
    -------------------------------------------------------------------------- */
@@ -290,6 +297,15 @@
     padding: 0 var(--space-2);
     min-height: 44px;
     font-size: var(--text-xs);
+  }
+
+  .tool-btn--icon {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+
+  .tool-btn--icon .tool-btn__label {
+    display: none;
   }
 
   .garden-counter {

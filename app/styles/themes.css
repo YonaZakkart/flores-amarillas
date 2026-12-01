@@ -48,6 +48,40 @@
   opacity: 0.55;
 }
 
+:root[data-theme="day"] .sky-glow {
+  opacity: 1;
+}
+
+:root[data-theme="day"] .flower-halo {
+  background: radial-gradient(
+    circle,
+    rgba(255, 184, 61, 0.2) 0%,
+    rgba(255, 184, 61, 0.06) 42%,
+    transparent 68%
+  );
+}
+
+:root[data-theme="day"] .falling-petal {
+  opacity: 0;
+}
+
+:root[data-theme="day"] .site-title em {
+  text-shadow: 0 0 24px rgba(255, 178, 61, 0.4);
+}
+
+:root[data-theme="day"] .author-credit {
+  color: rgba(90, 68, 31, 0.6);
+}
+
+:root[data-theme="day"] .author-credit:hover {
+  color: #8a5a12;
+}
+
+:root[data-theme="day"] .star,
+:root[data-theme="day"] .petal-rain {
+  display: none;
+}
+
 :root[data-theme="day"] .grain {
   opacity: 0.035;
 }

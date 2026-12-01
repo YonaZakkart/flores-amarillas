@@ -34,7 +34,7 @@
   bottom: -6%;
   width: min(1180px, 140vw);
   height: 44vh;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--parallax-x, 0) * 10px));
   background: radial-gradient(
     ellipse at center,
     var(--sky-glow) 0%,
@@ -48,7 +48,12 @@
 .stars {
   position: absolute;
   inset: 0;
-  transition: opacity 900ms var(--ease-smooth);
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -7px),
+    calc(var(--parallax-y, 0) * -5px),
+    0
+  );
+  transition: opacity 900ms var(--ease-smooth), transform 400ms linear;
 }
 
 .star {
@@ -143,7 +148,12 @@
 .clouds {
   position: absolute;
   inset: 0;
-  transition: opacity 900ms var(--ease-smooth);
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -18px),
+    calc(var(--parallax-y, 0) * -8px),
+    0
+  );
+  transition: opacity 900ms var(--ease-smooth), transform 500ms linear;
 }
 
 .cloud {
@@ -197,9 +207,15 @@
   left: 0;
   width: 100%;
   display: block;
+  transition: transform 500ms linear;
 }
 
 .hills--far {
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -12px),
+    calc(var(--parallax-y, 0) * -6px),
+    0
+  );
   bottom: 3%;
   height: 44vh;
   min-height: 240px;
@@ -207,6 +223,11 @@
 }
 
 .hills--near {
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -22px),
+    calc(var(--parallax-y, 0) * -10px),
+    0
+  );
   bottom: 0;
   height: 31vh;
   min-height: 180px;
@@ -233,6 +254,12 @@
   left: 0;
   right: 0;
   bottom: 0;
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -3px),
+    0,
+    0
+  );
+  transition: transform 500ms linear;
   height: 13vh;
   min-height: 76px;
 }
