@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Temas de ambiente
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Tema día
+   -------------------------------------------------------------------------- */
+
+:root[data-theme="day"] {
+  --hill-far-top: #9fbe7a;
+  --hill-far-bottom: #7aa35f;
+  --hill-near-top: #6f9c53;
+  --hill-near-bottom: #4f7a3c;
+}
+
+:root[data-theme="day"] .stars,
+:root[data-theme="day"] .moon {
+  display: none;
+}
+
+:root[data-theme="day"] .sun {
+  display: block;
+}
+
+:root[data-theme="day"] .cloud {
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.35) 55%,
+    transparent 72%
+  );
+}
+
+:root[data-theme="day"] .vignette {
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    transparent 48%,
+    rgba(120, 84, 20, 0.18) 100%
+  );
+}
+
+:root[data-theme="day"] .site-title,
+:root[data-theme="day"] .site-subtitle {
+  text-shadow: 0 1px 18px rgba(255, 250, 235, 0.7);
+}
+
+:root[data-theme="day"] .firefly {
+  opacity: 0.55;
+}
+
+:root[data-theme="day"] .grain {
+  opacity: 0.035;
+}
