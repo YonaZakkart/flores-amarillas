@@ -268,6 +268,11 @@
     gap: var(--space-1);
   }
 
+  .site-title {
+    font-size: clamp(1.6rem, 7.6vw, 2rem);
+    max-width: 100%;
+  }
+
   .site-subtitle {
     font-size: 0.8rem;
     max-width: 34ch;
@@ -300,8 +305,10 @@
 
   .moon,
   .sun {
-    top: 6%;
-    right: 7%;
+    top: 20%;
+    right: 6%;
+    width: 56px;
+    opacity: 0.8;
   }
 }
 

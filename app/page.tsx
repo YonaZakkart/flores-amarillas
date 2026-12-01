@@ -1,19 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Backdrop from './components/Backdrop';
 import Butterfly from './components/Butterfly';
 import Flower from './components/Flower';
 import Icon from './components/Icon';
 import Toolbar from './components/Toolbar';
-
-interface FlowerData {
-  id: number;
-  x: number;
-  y: number;
-  scale: number;
-  swayDelay: number;
-}
+import { createFlower, pickPosition, type FlowerData } from './lib/flowers';
 
 interface Particle {
   id: number;
@@ -22,7 +15,7 @@ interface Particle {
   duration: number;
 }
 
-const MAX_FLOWERS = 140;
+const MAX_FLOWERS = 120;
 
 // 1. Sonido individual para plantado simple (1 nota brillante)
 const playBloomSound = () => {
@@ -93,6 +86,7 @@ export default function Home() {
   const [flowers, setFlowers] = useState<FlowerData[]>([]);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -109,8 +103,10 @@ export default function Home() {
           id: 1,
           x: window.innerWidth / 2,
           y: window.innerHeight * 0.66,
-          scale: 1.0,
+          scale: 1.05,
           swayDelay: 0,
+          species: 'sunflower',
+          tilt: 0,
         },
       ]);
     });
@@ -128,13 +124,8 @@ export default function Home() {
     const now = Date.now();
 
     for (let i = 0; i < count; i++) {
-      newFlowers.push({
-        id: now + i + Math.random(),
-        x: Math.random() * (window.innerWidth - 100) + 50,
-        y: Math.random() * (window.innerHeight - 250) + 120,
-        scale: Number((Math.random() * 0.4 + 0.75).toFixed(2)),
-        swayDelay: Number((Math.random() * 3).toFixed(2)),
-      });
+      const { x, y } = pickPosition([...flowers, ...newFlowers]);
+      newFlowers.push(createFlower(x, y, now + i + Math.random()));
     }
 
     appendFlowers(newFlowers);
@@ -142,19 +133,16 @@ export default function Home() {
 
   const handleGardenClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (flowers.length >= MAX_FLOWERS) return;
-    if (e.clientY < 120 || e.clientY > window.innerHeight - 90) return;
+
+    const headerBottom =
+      headerRef.current?.getBoundingClientRect().bottom ?? 170;
+    if (e.clientY < headerBottom + 14 || e.clientY > window.innerHeight - 90) {
+      return;
+    }
 
     playBloomSound();
 
-    const newFlower: FlowerData = {
-      id: Date.now(),
-      x: e.clientX,
-      y: e.clientY,
-      scale: Number((Math.random() * 0.4 + 0.8).toFixed(2)),
-      swayDelay: Number((Math.random() * 3).toFixed(2)),
-    };
-
-    appendFlowers([newFlower]);
+    appendFlowers([createFlower(e.clientX, e.clientY)]);
   };
 
   const fillGarden = (e: React.MouseEvent) => {
@@ -181,7 +169,7 @@ export default function Home() {
       <Backdrop />
 
       <div className="garden-canvas" onClick={handleGardenClick}>
-        <header className="site-header">
+        <header className="site-header" ref={headerRef}>
           <span className="eyebrow">
             <Icon name="flower" size={14} />
             Un jardín hecho de luz
@@ -214,13 +202,7 @@ export default function Home() {
 
         {/* Flores */}
         {flowers.map((flower) => (
-          <Flower
-            key={flower.id}
-            x={flower.x}
-            y={flower.y}
-            scale={flower.scale}
-            swayDelay={flower.swayDelay}
-          />
+          <Flower key={flower.id} flower={flower} />
         ))}
       </div>
 

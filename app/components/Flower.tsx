@@ -1,37 +1,63 @@
+import { SPECIES, type FlowerData } from "../lib/flowers";
+
 interface FlowerProps {
-    x: number;
-    y: number;
-    scale?: number;
-    swayDelay?: number;
+  flower: FlowerData;
 }
 
-export default function Flower({ x, y, scale = 1, swayDelay = 0 }: FlowerProps) {
-    const petals = Array.from({ length: 12 }, (_, i) => `p-${i + 1}`);
+export default function Flower({ flower }: FlowerProps) {
+  const { x, y, scale, swayDelay, species, tilt } = flower;
+  const config = SPECIES[species];
+  const petals = Array.from({ length: config.petals }, (_, i) => i);
 
-    return (
-        <div
-            className="flower-wrapper"
-            style={{
-                left: `${x}px`,
-                top: `${y}px`,
-                '--flower-scale': scale,
-            } as React.CSSProperties}
-        >
-            <div
-                className="flower"
-                style={{ '--sway-delay': `${swayDelay}s` } as React.CSSProperties}
-            >
-                <div className="stem">
-                    <div className="leaf leaf-left"></div>
-                    <div className="leaf leaf-right"></div>
-                </div>
+  return (
+    <div
+      className="flower-wrapper"
+      style={
+        {
+          left: `${x}px`,
+          top: `${y}px`,
+          "--flower-scale": scale,
+          "--stem-height": `${config.stemHeight}px`,
+          "--center-size": `${config.centerSize}px`,
+        } as React.CSSProperties
+      }
+    >
+      <div
+        className="flower"
+        data-species={species}
+        style={
+          {
+            "--petals": config.petals,
+            "--sway-delay": `${swayDelay}s`,
+            "--sway-duration": `${3.8 + swayDelay * 0.35}s`,
+            "--head-tilt": `${tilt}deg`,
+          } as React.CSSProperties
+        }
+      >
+        <span className="flower-halo" aria-hidden="true" />
 
-                {petals.map((petalClass, index) => (
-                    <div key={index} className={`petal ${petalClass}`}></div>
-                ))}
+        <span className="flower-stem" aria-hidden="true">
+          <span className="flower-leaf flower-leaf--left" />
+          <span className="flower-leaf flower-leaf--right" />
+        </span>
 
-                <div className="flower-center"></div>
-            </div>
-        </div>
-    );
+        <span className="flower-tuft" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+
+        <span className="flower-head">
+          {petals.map((index) => (
+            <span
+              key={index}
+              className="petal"
+              style={{ "--i": index } as React.CSSProperties}
+            />
+          ))}
+          <span className="flower-center" />
+        </span>
+      </div>
+    </div>
+  );
 }
